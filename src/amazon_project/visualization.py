@@ -436,3 +436,40 @@ def generate_all_figures(
         saved_files[filename] = path
 
     return saved_files
+
+
+def plot_regression_results(predictions: pd.DataFrame) -> plt.Figure:
+    """Plot actual vs predicted selling price, and the spread of the errors.
+
+    Args:
+        predictions: Test-set prices with columns 'actual' and 'predicted' (₹).
+
+    Returns:
+        The generated Matplotlib Figure.
+    """
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5))
+
+    # 1. Points on the dashed line are perfect predictions.
+    limits = [predictions.min().min(), predictions.max().max()]
+    ax1.scatter(
+        predictions["actual"], predictions["predicted"], alpha=0.6, color="#2b5c8f"
+    )
+    ax1.plot(limits, limits, "k--", linewidth=1, label="Perfect prediction")
+    ax1.set_xscale("log")
+    ax1.set_yscale("log")
+    ax1.set_title("Real vs Predicted Selling Price (Test Set)")
+    ax1.set_xlabel("Real Selling Price (₹, Log Scale)")
+    ax1.set_ylabel("Predicted Selling Price (₹, Log Scale)")
+    ax1.legend()
+
+    # 2. Error = actual - predicted, in log10 units. Should centre on zero.
+    errors = np.log10(predictions["actual"]) - np.log10(predictions["predicted"])
+    sns.histplot(errors, bins=30, kde=True, ax=ax2, color="#7570b3")
+    ax2.axvline(0, color="black", linestyle="--", linewidth=1)
+    ax2.set_title("Prediction Errors")
+    ax2.set_xlabel("log10(Real) - log10(Predicted)")
+    ax2.set_ylabel("Product Count")
+
+    fig.suptitle("Linear Regression: Selling Price", fontsize=14, y=1.02)
+    plt.tight_layout()
+    return fig

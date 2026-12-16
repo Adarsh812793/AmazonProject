@@ -7,7 +7,7 @@
 
 **Scope note:** the dataset has NO sales or revenue data. Do not make or imply sales/revenue claims.
 
-**Stack:** Python 3.13, pandas, NumPy, Matplotlib, Seaborn, Jupyter; pytest and Ruff for tests and code quality.
+**Stack:** Python 3.13, pandas, NumPy, Matplotlib, Seaborn, scikit-learn, Jupyter; pytest and Ruff for tests and code quality.
 
 ## Workflow (strict)
 1. Project Setup
@@ -24,7 +24,7 @@ Rules of engagement:
 - Keep things simple; avoid unnecessary complexity or abstraction.
 - Keep documentation (README, this file, docstrings) current at every stage.
 
-Status: Stages 1, 2, 3, and 4 merged. Stage 5 (Data Visualization) done on branch `stage-5-visualization`, awaiting PR and merge into `main`.
+Status: Stages 1, 2, 3, and 4 merged. Stage 5 (Data Visualization) merged. Stage 5b (linear regression) done on branch `stage-5b-regression`, awaiting PR; the AAT report is not yet updated with it.
 
 Git workflow: one branch per stage (`stage-N-topic`); commit there and push; the user opens and merges the PR. Do not install `gh` or open/merge PRs.
 
@@ -33,7 +33,7 @@ Git workflow: one branch per stage (`stage-N-topic`); commit there and push; the
 - `data/processed/` — cleaned/derived datasets (reproducible from raw)
 - `data/external/` — third-party reference data
 - `notebooks/` — exploratory analysis; name as `NN_topic.ipynb`
-- `src/amazon_project/` — reusable code (loading, cleaning, features, analysis, plotting)
+- `src/amazon_project/` — reusable code (loading, cleaning, features, analysis, plotting, modeling)
 - `tests/` — pytest tests mirroring `src/`
 - `reports/figures/` — generated charts and outputs
 
@@ -124,3 +124,13 @@ Walkthrough in `notebooks/04_data_visualization.ipynb`; reusable plotting routin
 - `04_category_comparisons.png`: Comparative boxplots of pricing, discounts, and ratings across major categories.
 - `05_correlation_heatmap.png`: Spearman rank correlation heatmap.
 - `06_bivariate_relationships.png`: Scatter plots for Discount % vs Price and Rating vs Price.
+
+## Linear regression (Stage 5b)
+Run in `notebooks/06_regression_model.ipynb` with functions in `amazon_project.modeling`. It estimates selling price from list price and category (both prices on a log10 scale), trained on 80% of 1,344 products and tested on the other 269 (fixed seed). Categories with fewer than 5 products are excluded.
+
+| Model | Inputs | Test R² | Typical error factor |
+|---|---|---|---|
+| Simple | list price | 0.89 | 1.44 |
+| Multiple | list price + category | 0.90 | 1.41 |
+
+Limitations: list price does most of the work, individual predictions can be well off, discount % is excluded because it would give away the answer, and nothing here describes sales or demand. Chart: `reports/figures/14_regression_results.png`.
