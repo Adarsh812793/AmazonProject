@@ -8,7 +8,7 @@ Analyse Amazon product data to find patterns in product categories, pricing, dis
 > The dataset contains **no sales or revenue data**, so the analysis makes no sales claims.
 
 ## Tech stack
-Python 3.13 · pandas · NumPy · Matplotlib · Seaborn · Jupyter Notebook · pytest · Ruff
+Python 3.13 · pandas · NumPy · Matplotlib · Seaborn · scikit-learn · Jupyter Notebook · pytest · Ruff
 
 ## Dataset
 `amazon.csv` — 1,465 rows × 16 columns (product details, prices in ₹, discount %, rating, rating count, and packed review text). The file is not committed to git. Place it at `data/raw/amazon.csv` (done in Stage 2). Full column descriptions and known data-quality issues are in [CLAUDE.md](CLAUDE.md).
@@ -59,12 +59,23 @@ Run in `notebooks/04_data_visualization.ipynb` with functions in `amazon_project
 5. **Correlation heatmap:** Lower-triangular Spearman rank correlation matrix across continuous features.
 6. **Bivariate relationships:** Scatter plots highlighting discount vs price association and independence of customer ratings from price tags.
 
+## Linear regression (Stage 5b)
+Run in `notebooks/06_regression_model.ipynb` with functions in `amazon_project.modeling`. It estimates selling price from list price and category (both prices on a log10 scale), trained on 80% of 1,344 products and tested on the other 269 (fixed seed). Categories with fewer than 5 products are excluded.
+
+| Model | Inputs | Test R² | Typical error factor |
+|---|---|---|---|
+| Simple | list price | 0.89 | 1.44 |
+| Multiple | list price + category | 0.90 | 1.41 |
+
+Limitations: list price does most of the work, individual predictions can be well off, discount % is excluded because it would give away the answer, and nothing here describes sales or demand. Chart: `reports/figures/14_regression_results.png`.
+
 ## Workflow
 1. Project Setup — done
 2. Data Acquisition — done
 3. Data Preparation and Cleaning — done
 4. Exploratory Data Analysis — done
 5. Data Visualization — done
+   - 5b. Linear regression model — done
 6. Findings and Conclusion (next up)
 7. Final Demonstration and Report
 
